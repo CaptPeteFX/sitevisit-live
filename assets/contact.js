@@ -1,8 +1,8 @@
-// Forms: validation, photo picking and resizing, and submission through FormSubmit, which emails sales@sitevisit.us.
+// Forms: validation, photo picking and resizing, and submission to our Google Apps Script (forms/Code.gs in the source repo).
 // Tabs between forms live in site.js. Without JavaScript every form still submits as a normal HTML POST.
 (() => {
   const MAX = 10;                   // photo1..photo10, declared in build-pages.py (PHOTO_SLOTS)
-  const LIMIT = 9.5 * 1024 * 1024;  // FormSubmit takes 10 MB per submission
+  const LIMIT = 9.5 * 1024 * 1024;  // keeps the lead email well under Gmail's 25 MB attachment limit
   const EDGE = 1400;                // longest side after resizing; still reads a nameplate, and 10 photos stay well under LIMIT
 
   // Shrink a photo to a JPEG. Files the browser can't decode (some HEIC) are sent as they are.
@@ -63,7 +63,7 @@
       drop.addEventListener('drop', e => add(e.dataTransfer.files));
     }
 
-    form.addEventListener('submit', e => {
+    form.addEventListener('submit', async e => {
       e.preventDefault();
       err.hidden = true;
 
@@ -88,29 +88,29 @@
       const fd = new FormData(form);
       const data = new URLSearchParams();
       for (const key of new Set(fd.keys())) if (!/^photo\d+$/.test(key)) data.set(key, fd.getAll(key).join(', '));
-      const who = data.get('company') || data.get('property') || data.get('city') || '';
-      const label = { 'bid-list': 'Bid list application', 'photo-scope': 'Photos for a scope', 'portal-access': 'Portal access request' }[formName] || 'Site visit request';
-      data.set('_subject', `${label}: ${data.get('name')}${who ? ' (' + who + ')' : ''}`);
-
-      // Post a clean copy of the form: joined checkbox values, and the resized photos as photo1..photo10.
-      // A normal form post (not fetch), so FormSubmit can send the visitor on to /thanks/.
-      const out = document.createElement('form');
-      out.method = 'POST'; out.action = form.action; out.hidden = true;
-      if (multipart) out.enctype = 'multipart/form-data';
-      const put = (type, name) => Object.assign(out.appendChild(document.createElement('input')), { type, name });
-      for (const [k, v] of data) put('hidden', k).value = v;
-      photos.forEach((p, i) => {
-        const dt = new DataTransfer();
-        dt.items.add(p.file);
-        put('file', 'photo' + (i + 1)).files = dt.files;
-      });
+      const formId = data.get('form');
+      data.delete('form');
       const text = btn.innerHTML;
       btn.disabled = true;
       btn.textContent = photos.length ? 'Sending photos…' : 'Sending…';
-      // Back button: the page can come back as it was left, so make the form usable again.
-      addEventListener('pageshow', () => { btn.disabled = false; btn.innerHTML = text; out.remove(); }, { once: true });
-      document.body.appendChild(out);
-      out.submit();
+      try {
+        const base64 = file => new Promise((ok, no) => {
+          const r = new FileReader();
+          r.onload = () => ok(r.result.slice(r.result.indexOf(',') + 1));
+          r.onerror = no;
+          r.readAsDataURL(file);
+        });
+        const files = [];
+        for (const { file } of photos) files.push({ name: file.name, type: file.type, data: await base64(file) });
+        // Sent as plain text on purpose: Apps Script can't answer the CORS preflight that a JSON content type causes.
+        const res = await fetch(form.action, { method: 'POST', body: JSON.stringify({ form: formId, fields: Object.fromEntries(data), photos: files }) });
+        if (!res.ok || !(await res.json()).ok) throw new Error('not accepted');
+        location.href = '/thanks/?form=' + formName;
+      } catch (_) {
+        show('Sorry, that didn’t go through. Please try again, text us at 786-391-8579, or email sales@sitevisit.us.');
+        btn.disabled = false;
+        btn.innerHTML = text;
+      }
     });
   });
 })();
