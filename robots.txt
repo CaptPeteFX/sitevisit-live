@@ -1,0 +1,6 @@
+# Sitevisit.us: every public page is open to search engines and AI assistants.
+# /login/ and /thanks/ carry a noindex tag instead of a Disallow, so crawlers can read it.
+User-agent: *
+Allow: /
+
+Sitemap: https://www.sitevisit.us/sitemap.xml
