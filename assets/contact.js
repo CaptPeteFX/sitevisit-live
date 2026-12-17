@@ -70,7 +70,10 @@
       // Validate required fields and email format
       let bad = null;
       form.querySelectorAll('[required]').forEach(el => {
-        const ok = el.value.trim() !== '' && (el.type !== 'email' || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value.trim()));
+        // Same rules as forms/Code.gs, which checks everything again: this only saves the visitor a failed send.
+        const v = el.value.trim(), digits = v.replace(/\D/g, '').length;
+        const ok = v !== '' && (el.type !== 'email' || (v.length <= 254 && /^[^\s@<>()[\]\\,;:"]+@[^\s@<>()[\]\\,;:"]+\.[a-z]{2,}$/i.test(v)))
+          && (el.type !== 'tel' || (digits >= 7 && digits <= 15));
         el.setAttribute('aria-invalid', String(!ok));
         if (!ok && !bad) bad = el;
       });

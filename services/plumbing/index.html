@@ -64,7 +64,7 @@
         <h2 id="pf-plumbing-title">Get a free plumbing scope</h2>
         <p class="hint">Free to owners, managers and boards. No site walk needed for most jobs.</p>
         <input type="hidden" name="form" value="photo-scope">
-        <p class="hp" hidden><label>Leave this empty <input name="_honey" tabindex="-1" autocomplete="off"></label></p>
+        <p class="hp" hidden><label>Leave this empty <input maxlength="200" name="_honey" tabindex="-1" autocomplete="off"></label></p>
         <label class="drop full" for="pf-plumbing-photos">
           <svg class="ic" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3.2l1.6-2.4h6.4L16.8 7H20v12H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
           <span class="drop-t"><b>Add photos of the job</b><span>Equipment, the problem, nameplates. Up to 10.</span></span>
@@ -72,12 +72,12 @@
           <span class="thumbs" aria-live="polite"></span>
         </label>
         <input type="file" name="photo2" accept="image/*" hidden tabindex="-1"><input type="file" name="photo3" accept="image/*" hidden tabindex="-1"><input type="file" name="photo4" accept="image/*" hidden tabindex="-1"><input type="file" name="photo5" accept="image/*" hidden tabindex="-1"><input type="file" name="photo6" accept="image/*" hidden tabindex="-1"><input type="file" name="photo7" accept="image/*" hidden tabindex="-1"><input type="file" name="photo8" accept="image/*" hidden tabindex="-1"><input type="file" name="photo9" accept="image/*" hidden tabindex="-1"><input type="file" name="photo10" accept="image/*" hidden tabindex="-1">
-        <label class="field full">What needs to be done?<input name="message" placeholder="e.g. Rooftop unit on building B keeps tripping"></label>
+        <label class="field full">What needs to be done?<input maxlength="5000" name="message" placeholder="e.g. Rooftop unit on building B keeps tripping"></label>
         <label class="field">Trade<select name="trade"><option>HVAC</option><option>Electrical</option><option selected>Plumbing</option><option>Elevators</option><option>Misc</option><option>More than one</option><option>Not sure yet</option></select></label>
-        <label class="field">City<input name="city" autocomplete="address-level2" placeholder="Anywhere in Florida"></label>
-        <label class="field">Your name<input name="name" autocomplete="name" required></label>
-        <label class="field">Phone<input name="phone" type="tel" autocomplete="tel" required></label>
-        <label class="field full">Email<input name="email" type="email" autocomplete="email" required></label>
+        <label class="field">City<input maxlength="200" name="city" autocomplete="address-level2" placeholder="Anywhere in Florida"></label>
+        <label class="field">Your name<input maxlength="200" name="name" autocomplete="name" required></label>
+        <label class="field">Phone<input maxlength="200" name="phone" type="tel" autocomplete="tel" required></label>
+        <label class="field full">Email<input maxlength="200" name="email" type="email" autocomplete="email" required></label>
         <p class="full msg err" role="alert" hidden></p>
         <button class="submit full" type="submit"><span>Send photos for my free scope</span><svg class="ar" width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><path d="M0 6h16M11 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
         <p class="full fine consent">By sending, you agree we may call, text or email you about this request. Message and data rates may apply; reply STOP to stop texts. We never sell your details. <a href="/privacy/">Privacy Policy</a></p>
