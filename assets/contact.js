@@ -69,16 +69,21 @@
 
       // Validate required fields and email format
       let bad = null;
-      form.querySelectorAll('[required]').forEach(el => {
+      form.querySelectorAll('[required], [name=property], [name=city]').forEach(el => {
         // Same rules as forms/Code.gs, which checks everything again: this only saves the visitor a failed send.
         const v = el.value.trim(), digits = v.replace(/\D/g, '').length;
-        const ok = v !== '' && (el.type !== 'email' || (v.length <= 254 && /^[^\s@<>()[\]\\,;:"]+@[^\s@<>()[\]\\,;:"]+\.[a-z]{2,}$/i.test(v)))
+        const ok = (v !== '' || (!el.required && (el.name === 'property' || el.name === 'city')))
+          && (el.name !== 'property' || !v || /^(?=.*\p{L})[\p{L}\p{M}\d '’.,#&()\/-]{2,200}$/u.test(v))
+          && (el.name !== 'city' || !v || /^\p{L}[\p{L}\p{M} '’.-]{0,58}(, ?(FL|Florida))?( \d{5}(-\d{4})?)?$/iu.test(v))
+          && (el.type !== 'email' || (v.length <= 254 && /^[^\s@<>()[\]\\,;:"]+@[^\s@<>()[\]\\,;:"]+\.[a-z]{2,}$/i.test(v)))
           && (el.type !== 'tel' || (digits >= 7 && digits <= 15));
         el.setAttribute('aria-invalid', String(!ok));
         if (!ok && !bad) bad = el;
       });
       if (bad) {
-        show('Please fill in your name, a valid email and a phone number so we can reach you.');
+        show(bad.name === 'property' ? 'Please enter the property name or street address using letters, numbers and normal punctuation.'
+          : bad.name === 'city' ? 'Please enter a city name, for example Tampa or Tampa, FL 33602.'
+          : 'Please fill in your name, a valid email and a phone number so we can reach you.');
         bad.focus();
         return;
       }
